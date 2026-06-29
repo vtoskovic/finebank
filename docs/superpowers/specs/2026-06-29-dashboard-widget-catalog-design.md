@@ -145,6 +145,17 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Props:** `variant`, initial values, `onSave(values)`. Validation: amounts required, numeric, non-negative.
 - **Used by:** Overview (104.1, `target-and-present`), Goals savings (110.1, `target-and-present`), Goals category (110.2, `target-only`).
 
+### 2.17 AvatarUpload
+- **What:** the "Your Profile Picture" dashed dropzone (Settings Account tab): an upload affordance ("Upload your photo") that previews the selected/current avatar.
+- **Composition:** `WidgetCard`/bordered dropzone + file input (client) + preview image.
+- **Data/props:** current `avatarUrl?`; emits `onSelect(file)`. Presentational; the screen wires upload to the profile action/storage.
+- **Used by:** Settings (111 Account tab).
+
+### 2.18 Tabs (shared control)
+- **What:** the underline tab control used to switch in-page views (Account / Security; All / Revenue / Expenses).
+- **Note:** this is the **same primitive** behind `TransactionList`/`TransactionTable` tabs (§2.4/§2.11) and Settings tabs — define once (foundation-level primitive) and reuse; accessible `role="tablist"`/`aria-selected`.
+- **Used by:** Settings (111/112), TransactionList (§2.4), TransactionTable (§2.11).
+
 ## 3. Charts — shared concern
 
 Several widgets (GoalGauge, StatisticsChart, SavingSummaryChart, plus possible donut charts on other screens) need a **charting library**. Constraints: React 19 / Next 16 compatible, SSR-safe (rendered in `"use client"` islands), themeable to our tokens.
