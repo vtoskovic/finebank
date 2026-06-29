@@ -42,7 +42,7 @@ Exact column spans/responsive collapse finalized in implementation; below the br
 | Goals | `GoalGauge` | `goals.getCurrentGoal()` |
 | Upcoming Bill | `BillList` | `bills.getUpcoming(limit)` |
 | Recent Transaction | `TransactionList` | `transactions.getRecent(limit)` |
-| Statistics | `StatisticsChart` | `statistics.getWeeklyComparison()` |
+| Statistics | `StatisticsChart` | `statistics.getComparison({ granularity: 'weekly' })` |
 | Expenses Breakdown | `CategoryCard` grid | `expenseCategories.getBreakdown(period)` |
 
 ---
@@ -74,7 +74,7 @@ Overview is the first consumer of every dashboard domain. The functions below ar
 - **goals:** `getCurrentGoal()` → `{ targetAmount: Money, achievedAmount: Money, period: Period }`; `updateGoal({ targetAmount, achievedAmount })` (Server Action). Note: the modal's "Present Amounts" field maps to `achievedAmount` — present == achieved, one value.
 - **bills:** `getUpcoming(limit)` → `Bill[]`
 - **transactions:** `getRecent(limit)` → `Transaction[]` — `limit` applies to the **combined** list; the All/Revenue/Expenses tabs filter this fetched set **in-memory on the client** (a preview, so Revenue/Expenses tabs show ≤ `limit` rows). The full, server-filtered list lives on `/transactions`.
-- **statistics (derived query, not a table):** `getWeeklyComparison()` → `{ thisWeek: Point[], lastWeek: Point[], unit: Money }` — computed over the transactions domain.
+- **statistics (derived query, not a table):** `getComparison({ granularity: 'weekly' })` → `{ current: Point[], previous: Point[], unit: Money, granularity }` — computed over the transactions domain. (Overview uses weekly; Expenses uses monthly.)
 - **expense-category breakdown (derived query, not a table):** `getBreakdown(period)` → `CategorySpend[]` — transactions aggregated by category vs. previous period.
 
 All amounts are the shared `Money` type (minor units), formatted via `formatMoney` (Data Layer §6.1); `Period` is the shared typed period. All reads scoped to the authenticated user (IDOR-safe per Backend Architecture).

@@ -59,18 +59,18 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Used by:** Overview (recent), Transactions (full + filters), Balances.
 
 ### 2.5 StatisticsChart (bar)
-- **What:** "Statistics" bar chart — Weekly Comparison, This week vs Last week, with a period dropdown and legend.
+- **What:** comparison bar chart — current period vs previous period — with a **granularity dropdown** (Weekly / Monthly) and legend.
 - **Composition:** `WidgetCard` (header + dropdown) + bar chart (client, charting lib) + legend.
-- **Data:** `{ series: { thisWeek: Point[], lastWeek: Point[] }, unit: Money }` with `Point = { label: string, value: number }`. → **statistics** query module (derived from the transactions domain — not its own table).
+- **Data:** `{ current: Point[], previous: Point[], unit: Money, granularity: 'weekly'|'monthly' }` with `Point = { label: string, value: number }`. → **statistics** query module (derived from the transactions domain — not its own table). Legend labels adapt ("This week / Last week" or "This month / Last month"); the monthly view has Jan–Dec labels.
 - **Y-axis:** the design uses a **non-linear (banded) scale** — ticks `$0, $2k, $10k, $50k, $250k`. The chart must use a custom/log-like axis, not a default linear axis, to match the design.
-- **State:** selected period (client/server).
-- **Used by:** Overview; analytics areas of other screens.
+- **State:** selected granularity (drives the query).
+- **Used by:** Overview (weekly), Expenses (monthly).
 
-### 2.6 CategoryCard + ExpensesBreakdown grid
-- **What:** "Expenses Breakdown" grid of category tiles; each = category icon, label, amount, % change with up/down arrow (colored), drill arrow.
+### 2.6 CategoryCard + ExpensesBreakdown grid (compact)
+- **What:** "Expenses Breakdown" grid of **compact** category tiles; each = category icon, label, amount, % change with up/down arrow (colored), drill arrow.
 - **Composition:** grid of `CategoryCard`s (each may use foundation `StatCard`-style layout).
-- **Data:** `CategorySpend[] = { category, icon, amount: Money, pctChange: number, direction: 'up'|'down', period: Period }`. → expense-category **breakdown** (a transactions-domain aggregation grouped by category, compared to the previous period — not its own table). The category labels (Housing, Food, …) are illustrative from the PNG; the grid renders whatever `CategorySpend[]` returns.
-- **Used by:** Overview, Expenses.
+- **Data:** `CategorySpend[] = { category, icon, amount: Money, pctChange: number, direction: 'up'|'down', period: Period, items?: CategoryLineItem[] }`. → expense-category **breakdown** (a transactions-domain aggregation grouped by category, compared to the previous period — not its own table). `CategoryLineItem = { name, amount: Money, date }`. The compact tile ignores `items`; the expanded card (§2.13) uses them. Category labels (Housing, Food, …) are illustrative; the grid renders whatever `CategorySpend[]` returns.
+- **Used by:** Overview (compact).
 
 ### 2.7 StatCard (generic)
 - **What:** small label + value (+ optional delta with colored arrow). The atom behind category tiles and other KPI displays.
@@ -118,7 +118,12 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Distinct from §2.3 `BillList`** — same `Bill` entity, full tabular presentation (adds the description column + header row).
 - **Used by:** Bills (108).
 
-## 3. Charts — shared concern
+### 2.13 CategoryBreakdownCard (expanded)
+- **What:** the **expanded** category card (Expenses screen): a summary header (category icon, name, total amount, % change vs last month with colored arrow) **plus** a list of that category's line items below (name, amount, date).
+- **Composition:** `WidgetCard` + summary header (reuses the §2.6 tile layout / `StatCard`) + line-item rows.
+- **Data:** one `CategorySpend` **including** `items: CategoryLineItem[]` (`{ name, amount: Money, date }`).
+- **Distinct from §2.6 `CategoryCard`** — same `CategorySpend` entity; this renders the header **and** the items; the compact tile renders header only.
+- **Used by:** Expenses (109 grid of expanded cards).
 
 Several widgets (GoalGauge, StatisticsChart, plus likely line/donut charts on other screens) need a **charting library**. Constraints: React 19 / Next 16 compatible, SSR-safe (rendered in `"use client"` islands), themeable to our tokens.
 
