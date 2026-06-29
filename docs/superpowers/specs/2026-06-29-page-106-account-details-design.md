@@ -65,7 +65,7 @@ Server Component (`app/(dashboard)/balances/[id]/page.tsx`). It reads `accounts.
 - `removeAccount(id)` (Server Action) — defined in Balances; reused.
 
 **transactions:**
-- `getByAccount(accountId, { cursor?, limit })` → `{ rows: TransactionHistoryRow[], hasMore, nextCursor? }` where `TransactionHistoryRow = { id, date, status, type: 'Credit'|'Debit', receipt: string, amount: Money }`. Ownership-verified (account belongs to current user). Cursor-based pagination preferred over offset for stable Load More.
+- `getByAccount(accountId, { cursor?, limit })` → `{ rows, hasMore, nextCursor? }` — **same paginated shape as `transactions.list`** (107). `rows` is the `account-history` projection of the canonical `Transaction` (107 §4): `{ id, date, status, type: 'Credit'|'Debit', receipt, amount: Money }`. Ownership-verified (account belongs to current user). Cursor-based pagination for stable Load More.
 
 The transactions domain spec (just-in-time) defines the `transaction` table; this is the **tabular** projection of it (status/type/receipt). The Overview list projection (§2.4) reads the same table with different fields.
 

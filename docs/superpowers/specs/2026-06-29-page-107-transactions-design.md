@@ -51,7 +51,8 @@ Server Component (`app/(dashboard)/transactions/page.tsx`) reads the first page 
 
 This screen most fully exercises the transactions domain. The rich entity and its projections:
 
-- **`Transaction`** (rich row): `{ id, name, shopName, category, categoryIcon, date, paymentMethod, status, direction: 'income'|'expense', amount: Money, receipt }`.
+- **`Transaction`** — the **canonical** transactions entity (single source of truth; the transactions BE spec implements it, every widget/projection subsets it): `{ id, name, shopName, category, categoryIcon, date, paymentMethod, status, direction: 'income'|'expense', amount: Money, receipt }`.
+  - Projections: `getRecent`/§2.4 list preview and §2.11 `spending` preset use the name/shopName/category/paymentMethod fields; the §2.11 `account-history` preset (106) uses status/type(Credit-Debit)/receipt. `status` is carried on the entity for the **account-history** preset (106) and is **not** shown on this Transactions screen (no Status column in `transactions.png`).
 - **`transactions.list({ direction?, cursor?, limit })`** → `{ rows: Transaction[], hasMore, nextCursor? }`. `limit` has a **server default** (e.g. 10); cursor-based pagination for stable Load More.
 - Existing projections of the same `transaction` table: `getRecent(limit)` (Overview list preview, §2.4), `getByAccount(accountId, …)` (Account Details table, §2.11 `account-history`).
 

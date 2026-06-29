@@ -77,4 +77,5 @@ Both are derived query modules over the `transaction` table (no own tables), per
 
 - **Chart granularity:** widget supports weekly/monthly; this screen defaults to monthly. Whether the dropdown offers more ranges (e.g. yearly) is deferred to the statistics domain spec.
 - **Line-item source:** `items` are the category's transactions for the period; the exact cap (top N per category vs all) is a statistics/breakdown-query detail — note a sensible default (e.g. show recent N with the card) in the domain spec.
+- **Charting library still pending** (Recharts, per widget catalog §6) — needed to implement `StatisticsChart`. The **non-linear/banded y-axis** (`$0/$2k/$10k/$50k/$250k`) is the riskiest unconfirmed item; verify the chosen lib supports a custom scale before building.
 - This screen + Overview fully define the statistics + expense-breakdown queries; both live in the transactions domain BE spec (no separate tables).

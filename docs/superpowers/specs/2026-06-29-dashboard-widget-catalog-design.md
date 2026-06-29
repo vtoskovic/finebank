@@ -54,7 +54,7 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.4 TransactionList (tabbed) + TransactionRow
 - **What:** "Recent Transaction" with tabs **All / Revenue / Expenses**; each row = category icon, name, sub-merchant/category, amount (colored `income`/`expense`), date.
 - **Composition:** `WidgetCard` (header + "View All →") + tab control (client) + foundation `ListRow`s.
-- **Data:** `Transaction[] = { id, name, category, categoryIcon, merchant?, amount: Money, direction: 'income'|'expense', date }`. → **transactions** domain.
+- **Data:** a projection of the **canonical `Transaction`** (defined in Transactions spec 107 §4) — here `{ id, name, shopName?, category, categoryIcon, amount: Money, direction, date }`. (Field is `shopName`, matching the canonical entity and the "Shop Name" column — not `merchant`.)
 - **State:** active tab (client) filters by `direction`.
 - **Used by:** Overview (recent), Transactions (full + filters), Balances.
 
@@ -104,7 +104,7 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
   - **`account-history`** (Account Details, 106): Date · Status · Transaction Type · Receipt · Amount.
   - **`spending`** (Transactions, 107): Items (icon+name) · Shop Name · Date · Payment Method · Amount.
 - **Props:** `columns` (preset or column defs), `rows`, pagination `{ hasMore, nextCursor? }`, optional `tabs` (`'all'|'revenue'|'expenses'`) + `activeTab`/`onTabChange`, `onLoadMore`.
-- **Data row** is a projection of the rich `Transaction` (transactions domain): `{ id, name, shopName?, category?, categoryIcon?, date, paymentMethod?, status?, type?: 'Credit'|'Debit', receipt?, direction: 'income'|'expense', amount: Money }`. Each preset selects the fields it shows.
+- **Data row** is a projection of the **canonical `Transaction`** (defined in Transactions spec 107 §4); the `account-history` preset uses `{ id, date, status, type, receipt, amount }`, the `spending` preset uses `{ id, name, shopName, category, categoryIcon, date, paymentMethod, direction, amount }`. Both select from the one canonical entity — no competing field list here.
 - **Distinct from §2.4 `TransactionList`** — that is the compact **list-row** preview (Overview); this is the full **table**. Both are projections of the same `transaction` table; not duplication.
 - **State:** Load More appends the next page (client-triggered server fetch); tab change re-queries server-side (resets pagination — see Transactions 107).
 - **Used by:** Account Details (106, `account-history`), Transactions (107, `spending` + tabs).
@@ -128,7 +128,7 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.14 SavingSummaryChart (line/area)
 - **What:** "Saving Summary" **line/area** chart — current period vs same period last month, over a date range; month dropdown + legend ("This month" / "Same period last month").
 - **Composition:** `WidgetCard` (header + month dropdown) + line/area chart (client, charting lib) + legend.
-- **Data:** `{ current: Point[], previous: Point[], unit: Money, range }` with `Point = { label, value }`. → **savings** query (derived; goals/transactions domain). Y-axis is the same non-linear/banded scale family as §2.5.
+- **Data:** `{ current: Point[], previous: Point[], unit: Money, range: DateRange }` with `Point = { label, value }`. → **savings** query (derived; goals/transactions domain). Y-axis is the same non-linear/banded scale family as §2.5.
 - **Distinct from §2.5 `StatisticsChart`** — that's a comparison **bar** chart; this is a **line/area** trend.
 - **Used by:** Goals (110).
 
@@ -164,6 +164,8 @@ Server Component (screen)  ──calls──>  domain DAL (authz)  ──returns
 No widget imports the DB or DAL. Money is the shared `Money` type (minor units), formatted at the edge via `formatMoney` — both defined in `lib/money.ts` (see Data Layer spec §6.1).
 
 **Shared `Period` type** (used by GoalGauge, StatisticsChart, CategoryCard) — typed, not a bare string, to avoid format drift: `type Period = { month: number; year: number }` (rendered as "May, 2023"). Defined in `lib/period.ts` (alongside `lib/money.ts`). Canonical home — do not redefine elsewhere.
+
+**Shared `DateRange` type** (SavingSummaryChart range; the savings-card "01 May ~ 31 May" selector): `type DateRange = { from: Date; to: Date }`. Also in `lib/period.ts`. Typed — not a bare string.
 
 ---
 

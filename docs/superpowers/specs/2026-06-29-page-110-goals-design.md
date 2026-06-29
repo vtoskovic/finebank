@@ -98,6 +98,7 @@ The goals domain BE spec (just-in-time) defines the savings-goal record + a cate
 ## 9. Open questions / notes
 
 - `110.1` and `110.2` are **states of 110** (modal overlays), not routes — consistent with the index's variant rule.
-- **Date-range selector** on the Savings Goal card ("01 May ~ 31 May") and the Saving Summary **month dropdown** drive their respective queries; the exact range options are a goals-domain detail.
+- **Date-range selector** on the Savings Goal card ("01 May ~ 31 May") and the Saving Summary **month dropdown** drive their respective queries; both use the typed `DateRange` (catalog §4), not bare strings. The exact range options are a goals-domain detail.
+- **Charting library still pending** (Recharts, per widget catalog §6) — needed for `GoalGauge` + `SavingSummaryChart` (line/area) + the banded y-axis. Confirm before implementing chart widgets.
 - **`getSavingSummary`** derivation (what counts as "saving" per day) is defined in the goals/transactions domain spec.
 - This screen completes the goals domain contract (savings goal + category goals + saving summary).
