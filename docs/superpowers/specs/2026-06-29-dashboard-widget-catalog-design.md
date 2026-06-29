@@ -32,15 +32,16 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.1 BalanceCard + CreditCardCarousel
 - **What:** "Total Balance" amount + a swipeable credit-card visual with Previous/Next and dot indicators.
 - **Composition:** `WidgetCard` + foundation `CreditCard` + carousel controls (client).
-- **Data:** `{ totalBalance: Money, accountsLabel: string, cards: CreditCard[] }` where `CreditCard = { type, maskedNumber, balance, brand }`. → **accounts** domain.
+- **Data:** `{ totalBalance: Money, accountsLabel: string, cards: CardAccount[] }` where `CardAccount = { type, maskedNumber, balance: Money, brand }` (DTO — distinct from the foundation `CreditCard` *component*). → **accounts** domain. Example `accountsLabel`: `"All Accounts"`.
+- **Total vs carousel:** `totalBalance` is the **account-aggregate** total ("All Accounts") and is **independent of carousel selection** — the carousel only swaps the displayed card visual and its own `balance`. Changing cards does not change the headline total.
 - **State:** active card index (client); Previous/Next + dots.
 - **Used by:** Overview, Balances.
 
 ### 2.2 GoalGauge
 - **What:** radial gauge for "Target vs Achievement" + "Target Achieved" and "This month Target" stats; editable target (pencil).
 - **Composition:** `WidgetCard` + gauge chart (client, charting lib) + two stat rows.
-- **Data:** `{ targetAmount: Money, achievedAmount: Money, period: string }`. → **goals** domain.
-- **State:** edit-target affordance (opens an edit action — defined in Goals domain).
+- **Data:** `{ targetAmount: Money, achievedAmount: Money, period: Period }`. → **goals** domain. The UI label "Present Amounts" (in the edit modal) maps to `achievedAmount` — "present" and "achieved" are the **same value**, not two fields. The gauge renders `achievedAmount` against `targetAmount`; the two stat rows show "Target Achieved" (`achievedAmount`) and "This month Target" (`targetAmount`).
+- **State:** edit-target affordance (pencil) opens the Edit Goal modal (defined in the Overview spec / Goals domain).
 - **Used by:** Overview, Goals.
 
 ### 2.3 BillList + BillRow
@@ -59,14 +60,15 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.5 StatisticsChart (bar)
 - **What:** "Statistics" bar chart — Weekly Comparison, This week vs Last week, with a period dropdown and legend.
 - **Composition:** `WidgetCard` (header + dropdown) + bar chart (client, charting lib) + legend.
-- **Data:** `{ series: { thisWeek: Point[], lastWeek: Point[] }, unit: Money }` with `Point = { label: string, value: number }`. → **statistics** (derived from transactions).
+- **Data:** `{ series: { thisWeek: Point[], lastWeek: Point[] }, unit: Money }` with `Point = { label: string, value: number }`. → **statistics** query module (derived from the transactions domain — not its own table).
+- **Y-axis:** the design uses a **non-linear (banded) scale** — ticks `$0, $2k, $10k, $50k, $250k`. The chart must use a custom/log-like axis, not a default linear axis, to match the design.
 - **State:** selected period (client/server).
 - **Used by:** Overview; analytics areas of other screens.
 
 ### 2.6 CategoryCard + ExpensesBreakdown grid
 - **What:** "Expenses Breakdown" grid of category tiles; each = category icon, label, amount, % change with up/down arrow (colored), drill arrow.
 - **Composition:** grid of `CategoryCard`s (each may use foundation `StatCard`-style layout).
-- **Data:** `CategorySpend[] = { category, icon, amount: Money, pctChange: number, direction: 'up'|'down', period }`. → **expense-categories** domain.
+- **Data:** `CategorySpend[] = { category, icon, amount: Money, pctChange: number, direction: 'up'|'down', period: Period }`. → expense-category **breakdown** (a transactions-domain aggregation grouped by category, compared to the previous period — not its own table). The category labels (Housing, Food, …) are illustrative from the PNG; the grid renders whatever `CategorySpend[]` returns.
 - **Used by:** Overview, Expenses.
 
 ### 2.7 StatCard (generic)
@@ -92,7 +94,9 @@ Server Component (screen)  ──calls──>  domain DAL (authz)  ──returns
                                                                                                           └─ client leaf for interactivity (tabs/carousel/chart)
 ```
 
-No widget imports the DB or DAL. Money is handled as minor units / typed `Money`, formatted at the edge (a shared `formatMoney` helper).
+No widget imports the DB or DAL. Money is the shared `Money` type (minor units), formatted at the edge via `formatMoney` — both defined in `lib/money.ts` (see Data Layer spec §6.1).
+
+**Shared `Period` type** (used by GoalGauge, StatisticsChart, CategoryCard) — typed, not a bare string, to avoid format drift: `type Period = { month: number; year: number }` (rendered as "May, 2023"). Defined in `lib/money.ts`'s neighbor `lib/period.ts` or a shared `lib/types.ts`.
 
 ---
 
@@ -110,5 +114,5 @@ No widget imports the DB or DAL. Money is handled as minor units / typed `Money`
 ## 6. Open decisions / notes
 
 - **Charting library:** confirm **Recharts** (vs visx/Tremor) before building GoalGauge/StatisticsChart. Quick research/decision step.
-- **Widget data shapes** here are the *contract*; the matching DAL return types are finalized in each domain spec (transactions, accounts, bills, goals, expense-categories) written just-in-time.
+- **Widget data shapes** here are the *contract*; the matching DAL return types are finalized in each domain spec written just-in-time. Domains with **tables:** transactions, accounts, bills, goals, (+ a categories reference). **Derived query modules (no own table):** statistics (weekly comparison) and expense-category breakdown — both computed over the transactions domain.
 - Additional widgets surfaced by later screens (e.g. line/donut charts, account-detail panels) are appended to this catalog as they appear, keeping reuse centralized.

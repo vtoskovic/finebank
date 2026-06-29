@@ -73,7 +73,20 @@ lib/
 - Primary keys: text/UUID ids (align with Better Auth's id strategy for auth tables; domain tables follow the same for consistency).
 - Every domain table carries `created_at` / `updated_at` (`timestamptz`, default `now()`).
 - Foreign keys explicit with appropriate `on delete` behavior.
-- Money stored as integer **minor units** (cents) or `numeric` — decided per domain spec, never float.
+- Money stored as **integer minor units** (cents) in a `bigint`/`integer` column — **never float, never `numeric`-as-decimal for arithmetic**. (Decision: minor units, settled here for all domains.) See §6.1 for the shared type.
+
+### 6.1 Shared `Money` type (single source of truth)
+
+`Money` is the one money contract used by every domain function and every widget (referenced across the dashboard specs). Defined once in `lib/money.ts`:
+
+```ts
+// lib/money.ts
+export type Money = { amountMinor: number; currency: string } // e.g. { amountMinor: 24039900, currency: 'USD' }
+export function formatMoney(m: Money): string  // "$240,399.00" — the single formatter used at every render edge
+```
+
+- DB stores `amountMinor` (integer minor units) + a currency where relevant; the app is single-currency (USD) initially but the type carries `currency` to avoid a later migration.
+- All arithmetic happens on `amountMinor` (integers). Formatting happens only at the UI edge via `formatMoney`. No component formats money ad-hoc.
 
 **Migration workflow:**
 1. Edit schema files under `db/schema/`.
@@ -124,5 +137,6 @@ Migrations are committed artifacts and code-reviewed like any other change.
 ## 11. Notes / deferred
 
 - **Hosting:** local Docker Postgres for dev; production Postgres (managed/serverless) chosen at deploy time. Driver swap isolated to `db/index.ts`.
-- **Domain tables** (transactions, bills, expenses, goals, accounts) are defined in their respective page specs and added under `db/schema/` with their own migrations.
+- **Domain tables** (transactions, bills, goals, accounts, and a categories reference for expense categories) are defined in their respective domain specs and added under `db/schema/` with their own migrations.
+- **Not tables — derived query modules:** `statistics` (e.g. weekly comparison) and the expense-category **breakdown/aggregation** are computed *over the transactions table*, not stored as their own tables. They live as query functions in the relevant domain's DAL. No phantom `statistics` schema.
 - **Edge:** if edge session verification is later needed, add Better Auth's JWT/cookie-cache layer — independent of this ORM choice.

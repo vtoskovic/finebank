@@ -33,6 +33,8 @@ Defines the persistent chrome around all authenticated screens: the left **sideb
 | Goals | `/goals` | target |
 | Settings | `/settings` | gear |
 
+> This is the **top-level nav**, not the complete route map. Some screens are reached by drill-down, not a sidebar item — notably **Account Details (106)** via a balance/account row (e.g. `/balances/[id]`). Such routes are defined in their screen specs; don't treat this table as exhaustive.
+
 ---
 
 ## 3. Layout (from `layers/overview.png`)
@@ -71,8 +73,8 @@ Below the header, the screen's main content renders (a scrollable region on `bac
 
 The shell consumes the **user/profile** domain (spec'd just-in-time when first needed):
 - **Current user** — `firstName`/`name`, avatar — for greeting + profile chip. From the session/profile DAL (`getCurrentUser()`).
-- **Date** — server/client current date for the greeting line (display only).
-- **Notifications** — unread indicator. **Deferred:** real notifications are out of scope initially; render a static/mock dot or hide until a notifications domain exists. Flagged in §8.
+- **Date** — current date for the greeting line (display only). **Server-rendered** (formatted in the layout Server Component) to avoid SSR/client hydration mismatch.
+- **Notifications** — unread indicator. **Deferred (decided):** render the **static unread dot** to match the PNG, with **no panel/behavior** wired yet. Do not hide it. Real notifications are a future feature/spec.
 - **Active nav** — derived from the current pathname (no data).
 
 The shell reads user data in the `(dashboard)/layout.tsx` Server Component via the DAL; it never fetches client-side.
@@ -84,7 +86,7 @@ The shell reads user data in the `(dashboard)/layout.tsx` Server Component via t
 - **Active nav highlight** — based on current route.
 - **Logout** — Server Action calling Better Auth `signOut`, then redirect to `/login`. DB session is destroyed (immediate revocation).
 - **Search** — submits a query; **behavior deferred** (global search is its own feature/spec). For now the input is present and styled; wire to a no-op or a basic route when search is specified.
-- **Notifications** — opens a panel; **deferred** with the notifications feature.
+- **Notifications** — static unread dot only; no panel/click behavior yet (**deferred** with the notifications feature).
 
 ---
 
@@ -114,7 +116,7 @@ Exact breakpoints finalized during implementation; the shell must not assume a f
 4. Greeting + profile chip show the current user's real name/avatar via the DAL (server-side).
 5. Logout destroys the session (Better Auth) and redirects to `/login`.
 6. Layout is responsive: sidebar becomes a drawer below the breakpoint; no horizontal overflow.
-7. Notifications + search render but may be stubbed (documented as deferred).
+7. Notifications render as a **static unread dot** (no panel); search renders and is styled but its query behavior is deferred. Both documented as deferred features.
 
 ---
 
