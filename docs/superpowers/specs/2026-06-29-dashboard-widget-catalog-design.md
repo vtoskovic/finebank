@@ -90,19 +90,23 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Used by:** Balances.
 
 ### 2.10 AccountDetailCard
-- **What:** the account detail panel (Account Details screen): labeled field grid — Bank Name, Account Type, Balance (shown in **full**, e.g. `$25,056.00`), Branch Name, Account Number (masked) — plus **Edit Details** (`primary` button) + **Remove** (text link).
+- **What:** the account detail panel (Account Details screen): labeled field grid — Bank Name, Account Type, Balance, Branch Name, Account Number (the **only masked field**) — plus **Edit Details** (`primary` button) + **Remove** (text link). Balance renders the full `balance: Money` via `formatMoney`, same as the summary card (no abbreviated/rounded variant — only the account *number* is ever masked).
 - **Composition:** `WidgetCard` + labeled field grid + `Button` + text link.
 - **Data:** `BankAccountDetail = BankAccount & { branchName: string }` (the detail view of the accounts entity; balance is the full `Money`).
 - **Actions:** `onEdit` (opens edit form), `onRemove(id)` (confirm → remove). Presentational; screen wires to server actions.
 - **Used by:** Account Details (106).
 
-### 2.11 TransactionTable (+ Load More)
-- **What:** tabular transaction history — columns **Date · Status · Transaction Type · Receipt · Amount**; paginated with a **Load More** button.
-- **Composition:** `WidgetCard` ("Transactions History") + table + `Button` (Load More).
-- **Data:** `TransactionHistoryRow[] = { id, date, status, type: 'Credit'|'Debit', receipt: string, amount: Money }` + pagination `{ hasMore, nextCursor? }`.
-- **State:** Load More appends the next page (client-triggered server fetch).
-- **Note:** distinct from §2.4 `TransactionList` (list rows with category/merchant/direction + tabs) — this is the **tabular** presentation (status/receipt) of the transactions domain.
-- **Used by:** Account Details (106); likely reused by Transactions (107).
+### 2.11 TransactionTable (column-configurable, + optional tabs + Load More)
+- **What:** the **tabular** presentation of transactions, paginated with a **Load More** button. **Column set is configurable** so the same widget serves multiple screens; optional All/Revenue/Expenses **tabs**.
+- **Composition:** `WidgetCard` + optional tab control (client) + `<table>` + `Button` (Load More).
+- **Column presets (documented):**
+  - **`account-history`** (Account Details, 106): Date · Status · Transaction Type · Receipt · Amount.
+  - **`spending`** (Transactions, 107): Items (icon+name) · Shop Name · Date · Payment Method · Amount.
+- **Props:** `columns` (preset or column defs), `rows`, pagination `{ hasMore, nextCursor? }`, optional `tabs` (`'all'|'revenue'|'expenses'`) + `activeTab`/`onTabChange`, `onLoadMore`.
+- **Data row** is a projection of the rich `Transaction` (transactions domain): `{ id, name, shopName?, category?, categoryIcon?, date, paymentMethod?, status?, type?: 'Credit'|'Debit', receipt?, direction: 'income'|'expense', amount: Money }`. Each preset selects the fields it shows.
+- **Distinct from §2.4 `TransactionList`** — that is the compact **list-row** preview (Overview); this is the full **table**. Both are projections of the same `transaction` table; not duplication.
+- **State:** Load More appends the next page (client-triggered server fetch); tab change re-queries server-side (resets pagination — see Transactions 107).
+- **Used by:** Account Details (106, `account-history`), Transactions (107, `spending` + tabs).
 
 ---
 
@@ -124,7 +128,7 @@ Server Component (screen)  ──calls──>  domain DAL (authz)  ──returns
 
 No widget imports the DB or DAL. Money is the shared `Money` type (minor units), formatted at the edge via `formatMoney` — both defined in `lib/money.ts` (see Data Layer spec §6.1).
 
-**Shared `Period` type** (used by GoalGauge, StatisticsChart, CategoryCard) — typed, not a bare string, to avoid format drift: `type Period = { month: number; year: number }` (rendered as "May, 2023"). Defined in `lib/money.ts`'s neighbor `lib/period.ts` or a shared `lib/types.ts`.
+**Shared `Period` type** (used by GoalGauge, StatisticsChart, CategoryCard) — typed, not a bare string, to avoid format drift: `type Period = { month: number; year: number }` (rendered as "May, 2023"). Defined in `lib/period.ts` (alongside `lib/money.ts`). Canonical home — do not redefine elsewhere.
 
 ---
 

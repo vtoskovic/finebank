@@ -58,7 +58,7 @@ Balances is a Server Component (`app/(dashboard)/balances/page.tsx`). It calls `
 ## 5. Domain data contract (extends the accounts domain seeded by Overview)
 
 - `accounts.getAccounts()` → `BankAccount[]` = `{ id, type, bankName, brand, maskedNumber, balance: Money }[]`
-- `accounts.getAccountById(id)` → `BankAccount` (+ details payload defined by the Account Details spec, 106)
+- `accounts.getAccountById(id)` → `BankAccountDetail` (defined in the Account Details spec, 106)
 - `accounts.addAccount(input)` (Server Action) → creates a `BankAccount` for the current user
 - `accounts.removeAccount(id)` (Server Action) → deletes, **after verifying ownership** (IDOR-safe)
 
