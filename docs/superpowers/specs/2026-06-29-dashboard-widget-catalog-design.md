@@ -32,7 +32,7 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.1 BalanceCard + CreditCardCarousel
 - **What:** "Total Balance" amount + a swipeable credit-card visual with Previous/Next and dot indicators.
 - **Composition:** `WidgetCard` + foundation `CreditCard` + carousel controls (client).
-- **Data:** `{ totalBalance: Money, accountsLabel: string, cards: CardAccount[] }` where `CardAccount = { type, maskedNumber, balance: Money, brand }` (DTO — distinct from the foundation `CreditCard` *component*). → **accounts** domain. Example `accountsLabel`: `"All Accounts"`.
+- **Data:** `{ totalBalance: Money, accountsLabel: string, cards: BankAccount[] }` where `BankAccount = { id, type, bankName, brand, maskedNumber, balance: Money }` is the **accounts-domain entity** (named `BankAccount`, not `Account`, to avoid colliding with Better Auth's `account` table; and not `CreditCard`, which is a foundation *component*). → **accounts** domain. Example `accountsLabel`: `"All Accounts"`.
 - **Total vs carousel:** `totalBalance` is the **account-aggregate** total ("All Accounts") and is **independent of carousel selection** — the carousel only swaps the displayed card visual and its own `balance`. Changing cards does not change the headline total.
 - **State:** active card index (client); Previous/Next + dots.
 - **Used by:** Overview, Balances.
@@ -75,6 +75,19 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **What:** small label + value (+ optional delta with colored arrow). The atom behind category tiles and other KPI displays.
 - **Data:** `{ label, value, delta?: { pct, direction } }`.
 - **Used by:** breakdown tiles, summary rows across screens.
+
+### 2.8 AccountSummaryCard
+- **What:** a full-width account tile (Balances grid): account type (title) + bank name & brand mark (top-right), masked account number + "Account Number" label, total amount + "Total amount" label, and two actions — **Remove** (text link) + **Details →** (`primary` button).
+- **Composition:** `WidgetCard` + brand mark `Icon` + `Button` (primary, "Details") + text-link ("Remove").
+- **Data:** `BankAccount` (see §2.1) — `{ id, type, bankName, brand, maskedNumber, balance: Money }`.
+- **Actions (props/callbacks):** `onRemove(id)`, `Details` links to the account detail route. The widget stays presentational — the screen wires actions to domain server actions.
+- **Used by:** Balances (grid). Detail route → Account Details (106).
+
+### 2.9 AddAccountCard
+- **What:** the trailing tile in the Balances grid: an **Add Accounts** (`primary` button) + **Edit Accounts** (text link), centered in an empty card.
+- **Composition:** `WidgetCard` + `Button` (primary) + text link.
+- **Data:** none. Emits `onAdd` / `onEdit`.
+- **Used by:** Balances.
 
 ---
 

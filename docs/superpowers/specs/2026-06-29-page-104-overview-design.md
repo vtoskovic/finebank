@@ -70,7 +70,7 @@ Triggered by the **pencil** on the Goals widget. Uses the foundation `Modal`.
 
 Overview is the first consumer of every dashboard domain. The functions below are the **interface** Overview needs; each domain's full Drizzle schema + DAL + actions are written in its own BE spec (just-in-time), implementing these signatures:
 
-- **accounts:** `getOverviewBalance()` → `{ totalBalance: Money, accountsLabel: string, cards: CardAccount[] }` (`CardAccount` = the data DTO, distinct from the `CreditCard` *component*; `totalBalance` is the account-aggregate, independent of carousel selection)
+- **accounts:** `getOverviewBalance()` → `{ totalBalance: Money, accountsLabel: string, cards: BankAccount[] }` (`BankAccount` = the accounts-domain entity; `totalBalance` is the account-aggregate, independent of carousel selection)
 - **goals:** `getCurrentGoal()` → `{ targetAmount: Money, achievedAmount: Money, period: Period }`; `updateGoal({ targetAmount, achievedAmount })` (Server Action). Note: the modal's "Present Amounts" field maps to `achievedAmount` — present == achieved, one value.
 - **bills:** `getUpcoming(limit)` → `Bill[]`
 - **transactions:** `getRecent(limit)` → `Transaction[]` — `limit` applies to the **combined** list; the All/Revenue/Expenses tabs filter this fetched set **in-memory on the client** (a preview, so Revenue/Expenses tabs show ≤ `limit` rows). The full, server-filtered list lives on `/transactions`.
