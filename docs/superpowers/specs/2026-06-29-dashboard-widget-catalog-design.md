@@ -152,9 +152,9 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Used by:** Settings (111 Account tab).
 
 ### 2.18 Tabs (shared control)
-- **What:** the underline tab control used to switch in-page views (Account / Security; All / Revenue / Expenses).
-- **Note:** this is the **same primitive** behind `TransactionList`/`TransactionTable` tabs (§2.4/§2.11) and Settings tabs — define once (foundation-level primitive) and reuse; accessible `role="tablist"`/`aria-selected`.
-- **Used by:** Settings (111/112), TransactionList (§2.4), TransactionTable (§2.11).
+- **Defined in the foundation spec** (`components/ui/tabs.tsx`, Design-System Foundation §5 Tier 1) — **not** a catalog widget. Listed here only to record its consumers.
+- **What:** the underline tab control for switching in-page views (Account / Security; All / Revenue / Expenses).
+- **Used by:** Settings (111/112), `TransactionList` (§2.4), `TransactionTable` (§2.11).
 
 ## 3. Charts — shared concern
 

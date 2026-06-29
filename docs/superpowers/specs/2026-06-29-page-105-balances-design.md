@@ -88,7 +88,7 @@ The accounts domain BE spec (written just-in-time) defines the `bank_account` ta
 
 ## 8. Open questions / notes
 
-- **Add-Account form** is not in the kit → design a modal (fields from `BankAccount`). Needs a short design pass before implementation.
-- **Edit Accounts** mode is undesigned in the kit → minimal interpretation (toggle edit/remove affordances); confirm desired behavior before building.
+- **Add-Account form** is not in the kit → design one shared add/edit account modal (fields from `BankAccount`). **Owner:** the accounts implementation plan (shared with Account Details 106 "Edit Details"); design it once there.
+- **Edit Accounts** mode is undesigned in the kit → **deferred from MVP** (minimal interpretation: toggle edit/remove affordances). Reflected as a deferral, not an acceptance criterion (§7); confirm with product before building.
 - **Masked account number** is display-only; the full number is never returned to the client (DAL returns only the mask).
 - Account Details (106) is the next screen and defines `getAccountById` detail payload + the `/balances/[id]` route.

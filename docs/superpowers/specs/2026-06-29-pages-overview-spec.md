@@ -35,7 +35,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 | 13 | 110.1 | Goals (variant) | `goals1.png` | State/variant of 110 |
 | 14 | 110.2 | Goals (variant) | `goals2.png` | State/variant of 110 |
 | 15 | 111 | Settings | `settings.png` | |
-| 16 | 112 | Settings (variant) | `settings-security.png` | Security tab — variant of 111 |
+| 16 | 112 | Settings (variant) | `settings-security.png` | Security tab — **covered by the 111 Settings spec** (`page-111-settings`), as a tab/state |
 
 **Counts:** 16 layer entries · 15 exported PNGs (Welcome Page not exported).
 
@@ -43,7 +43,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 
 ## Logical grouping
 
-- **Auth flow:** 101 Login · 102 Signup · 103 Forgot Password (+ Welcome Page).
+- **Auth flow:** 101 Login · 102 Signup · 103 Forgot Password · 103b Reset Password. (Welcome Page dropped — see row 1.)
 - **Dashboard / app shell** (sidebar nav, per the foundation spec): 104 Overview · 105 Balances · 106 Account Details · 107 Transactions · 108 Bills · 109 Expenses · 110 Goals · 111 Settings.
 - **Variants/states** (same screen, different state — likely modal open, filled data, or tab switch): 104.1, 110.1, 110.2, 112.
 

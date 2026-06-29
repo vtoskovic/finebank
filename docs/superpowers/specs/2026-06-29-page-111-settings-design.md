@@ -121,4 +121,5 @@ The profile maps onto Better Auth's `user` table (name, email, image) plus app-s
 - **File storage** for avatars (local vs S3/R2) — implementation-plan decision; spec assumes a persisted `avatarUrl`.
 - **Username uniqueness** + allowed charset enumerated in the profile BE spec.
 - **Phone on Security tab:** appears on both tabs (display/confirm); it is the same profile field — editing belongs to the Account tab. Treat the Security-tab phone as read-only/confirmation unless product says otherwise.
+- **Session behavior is intentionally different from reset (103b):** the in-app password *change* keeps the current session signed in (the user is authenticated and just changed their password) and optionally revokes *other* sessions; the forgot-password *reset* (103b, unauthenticated) does **not** auto-login. Both are correct — not a contradiction.
 - This screen completes the **profile** domain consumed by the app shell, and ties the in-app password change to Better Auth (complementing the forgot-password reset flow, 103/103b).

@@ -128,6 +128,10 @@ Single source of truth, defined once in `app/globals.css` under `@theme`. Compon
 **Logo** — `components/ui/logo.tsx`
 - Finebank brand mark/wordmark as inline SVG; `variant` for mark-only vs full.
 
+**Tabs** — `components/ui/tabs.tsx`
+- Underline tab control for switching in-page views. Props: `tabs`, `activeTab`, `onTabChange`. Accessible `role="tablist"` / `role="tab"` / `aria-selected`; active tab carries the `primary` underline.
+- The single shared tab primitive — reused by Settings (Account/Security), and the All/Revenue/Expenses tabs in `TransactionList`/`TransactionTable` (widget catalog §2.4/§2.11/§2.18).
+
 ### Tier 2 — Composites
 
 **Sidebar** — `components/ui/sidebar.tsx`
