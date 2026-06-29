@@ -89,6 +89,21 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Data:** none. Emits `onAdd` / `onEdit`.
 - **Used by:** Balances.
 
+### 2.10 AccountDetailCard
+- **What:** the account detail panel (Account Details screen): labeled field grid — Bank Name, Account Type, Balance (shown in **full**, e.g. `$25,056.00`), Branch Name, Account Number (masked) — plus **Edit Details** (`primary` button) + **Remove** (text link).
+- **Composition:** `WidgetCard` + labeled field grid + `Button` + text link.
+- **Data:** `BankAccountDetail = BankAccount & { branchName: string }` (the detail view of the accounts entity; balance is the full `Money`).
+- **Actions:** `onEdit` (opens edit form), `onRemove(id)` (confirm → remove). Presentational; screen wires to server actions.
+- **Used by:** Account Details (106).
+
+### 2.11 TransactionTable (+ Load More)
+- **What:** tabular transaction history — columns **Date · Status · Transaction Type · Receipt · Amount**; paginated with a **Load More** button.
+- **Composition:** `WidgetCard` ("Transactions History") + table + `Button` (Load More).
+- **Data:** `TransactionHistoryRow[] = { id, date, status, type: 'Credit'|'Debit', receipt: string, amount: Money }` + pagination `{ hasMore, nextCursor? }`.
+- **State:** Load More appends the next page (client-triggered server fetch).
+- **Note:** distinct from §2.4 `TransactionList` (list rows with category/merchant/direction + tabs) — this is the **tabular** presentation (status/receipt) of the transactions domain.
+- **Used by:** Account Details (106); likely reused by Transactions (107).
+
 ---
 
 ## 3. Charts — shared concern
