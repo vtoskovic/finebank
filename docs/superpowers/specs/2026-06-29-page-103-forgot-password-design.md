@@ -50,8 +50,7 @@ Reuses existing components; no new ones required.
 
 - Route: **`/forgot-password`** (`app/(auth)/forgot-password/page.tsx`, shared `(auth)` layout).
 - **Back to login** → `/login` (page 101).
-- **Reset link in the email** → `/reset-password?token=…` — the **set-new-password** screen.
-  - ⚠️ This second screen is **not in the Figma kit** (the kit has Forgot Password but no Reset Password page). It must be designed to match the `(auth)` visual language: two password fields (new + confirm, each with show/hide), a submit button, validation. Tracked as a dependency in §11.
+- **Reset link in the email** → `/reset-password?token=…` — the **set-new-password** screen, specified in [Reset Password (103b)](./2026-06-29-page-103b-reset-password-design.md) (designed to match the `(auth)` style; not in the Figma kit).
 
 ---
 
@@ -138,6 +137,6 @@ After submit, show a neutral confirmation — e.g. "If an account exists for tha
 
 ## 11. Open questions / notes
 
-- **Reset Password (`/reset-password`) screen is missing from the Figma kit** and must be designed in the `(auth)` style (new + confirm password, show/hide, validation). Needs its own mini-spec or a section added before implementation.
+- **Reset Password screen:** ✅ specified in [Reset Password (103b)](./2026-06-29-page-103b-reset-password-design.md) — the destination of the emailed link.
 - **Email provider** (Resend/SMTP) selection + templates: implementation-plan detail.
-- **SMS — optional future enhancement (researched, not in this design):** the current screen is email-only. If SMS-based recovery or **SMS OTP 2FA** is desired later for this financial app, recommended providers (2026): **Vonage Verify** (best-in-class OTP/fraud detection), **Plivo** (Twilio-compatible API, easy migration), **Telnyx/Bandwidth** (~25–40% cheaper). This would require **new UI not present in the kit** (phone capture + OTP entry — the foundation spec already includes phone + OTP input components) and a separate spec. **Decision pending from the user.**
+- **SMS — decided: NOT pursued for password reset.** This flow is email-only, matching the Figma design. Researched for reference: if SMS OTP **2FA** is wanted later (separate feature, separate spec), 2026 provider picks are **Vonage Verify** (best OTP/fraud detection), **Plivo** (Twilio-compatible), **Telnyx/Bandwidth** (~25–40% cheaper). The foundation spec already includes phone + OTP input components if that day comes.

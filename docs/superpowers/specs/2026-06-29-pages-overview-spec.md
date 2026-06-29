@@ -23,6 +23,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 | 2 | 101 | Login | `login.png` | Auth |
 | 3 | 102 | Signup | `register.png` | Auth |
 | 4 | 103 | Forgot Password | `forgot-password.png` | Auth |
+| 4b | 103b | Reset Password (set new password) | _(designed — not in kit)_ | Destination of the reset email link; designed to match `(auth)` style |
 | 5 | 104 | Overview | `overview.png` | Main dashboard |
 | 6 | 104.1 | Overview (variant) | `overview1.png` | State/variant of 104 |
 | 7 | 105 | Balances | `balances.png` | |
