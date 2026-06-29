@@ -19,7 +19,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 
 | Order | # | Page | PNG file | Notes |
 |------:|------|------|----------|-------|
-| 1 | — | Welcome Page | _(none exported)_ | No PNG in `layers/`. To confirm: in-app welcome/landing vs. the kit's marketing cover. Pending. |
+| 1 | — | Welcome Page | _(none exported)_ | **Dropped — out of scope (decided 2026-06-29).** Kit marketing/cover page, not an app screen. Unauthenticated → `/login`; authenticated → Overview. No spec. |
 | 2 | 101 | Login | `login.png` | Auth |
 | 3 | 102 | Signup | `register.png` | Auth |
 | 4 | 103 | Forgot Password | `forgot-password.png` | Auth |
@@ -53,7 +53,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 
 - ~~**Identical file sizes:** `overview.png`, `overview1.png`, and `balances.png` are all 417,372 bytes.~~ ✅ **Resolved 2026-06-29** — `overview1.png` (372,738 B) and `balances.png` (284,131 B) re-exported; all three are now distinct.
 - **Variant semantics:** decide per screen whether `.1`/`.2` are distinct routes, tab states, or modal overlays. This affects whether a variant needs its own spec section or folds into the parent.
-- **Welcome Page:** resolve whether it needs a screen at all, and export a PNG if so.
+- ~~**Welcome Page:** resolve whether it needs a screen at all.~~ ✅ **Resolved 2026-06-29 — dropped** (marketing cover, not an app screen).
 
 ---
 
