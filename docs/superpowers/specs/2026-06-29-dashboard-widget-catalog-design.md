@@ -1,0 +1,114 @@
+# Dashboard Widget Catalog — Design Spec
+
+**Date:** 2026-06-29
+**Status:** Approved (brainstorming) → ready for implementation plan
+**Scope:** The recurring **composite widgets** used across dashboard screens (104–112). An extension of the design-system foundation — defined once here; screen specs compose them and pass data.
+**Source:** `layers/overview.png` (most widgets visible) + other dashboard PNGs.
+**Depends on:**
+- [Design-System Foundation spec](./2026-06-29-design-system-foundation-design.md) — primitives (Button, Card, ListRow, Icon, etc.) + tokens.
+- [Dashboard App Shell spec](./2026-06-29-dashboard-app-shell-design.md) — widgets render inside the shell's content region.
+
+> **Interface principle:** every widget is **presentational** — it receives typed data via props and renders. It does **not** fetch. Screens (Server Components) load data via domain DAL functions and pass it down. Interactive widgets (charts, tabs, carousel) are `"use client"` leaves.
+
+---
+
+## 1. Shared base
+
+### WidgetCard
+The white rounded container most widgets sit in.
+- `surface` bg, `radius-lg`, `shadow-card`, padding.
+- Optional **header**: `title` (left) + optional action slot (right, e.g. a "View All →" link or a dropdown).
+- `children` = body.
+- Props: `title?`, `action?` (ReactNode), `className?`.
+
+Used by: nearly every widget below.
+
+---
+
+## 2. Widget inventory
+
+For each: what it is, composition, the **data shape** it expects (fed by a domain), states, and where it's used.
+
+### 2.1 BalanceCard + CreditCardCarousel
+- **What:** "Total Balance" amount + a swipeable credit-card visual with Previous/Next and dot indicators.
+- **Composition:** `WidgetCard` + foundation `CreditCard` + carousel controls (client).
+- **Data:** `{ totalBalance: Money, accountsLabel: string, cards: CreditCard[] }` where `CreditCard = { type, maskedNumber, balance, brand }`. → **accounts** domain.
+- **State:** active card index (client); Previous/Next + dots.
+- **Used by:** Overview, Balances.
+
+### 2.2 GoalGauge
+- **What:** radial gauge for "Target vs Achievement" + "Target Achieved" and "This month Target" stats; editable target (pencil).
+- **Composition:** `WidgetCard` + gauge chart (client, charting lib) + two stat rows.
+- **Data:** `{ targetAmount: Money, achievedAmount: Money, period: string }`. → **goals** domain.
+- **State:** edit-target affordance (opens an edit action — defined in Goals domain).
+- **Used by:** Overview, Goals.
+
+### 2.3 BillList + BillRow
+- **What:** "Upcoming Bill" list; each row = date chip (month + day), merchant logo/name, plan, "Last Charge — date", amount.
+- **Composition:** `WidgetCard` (header with "View All →") + `BillRow`s.
+- **Data:** `Bill[] = { id, dueDate, merchant, merchantLogo?, plan, lastChargeDate, amount: Money }`. → **bills** domain.
+- **Used by:** Overview (preview), Bills (full).
+
+### 2.4 TransactionList (tabbed) + TransactionRow
+- **What:** "Recent Transaction" with tabs **All / Revenue / Expenses**; each row = category icon, name, sub-merchant/category, amount (colored `income`/`expense`), date.
+- **Composition:** `WidgetCard` (header + "View All →") + tab control (client) + foundation `ListRow`s.
+- **Data:** `Transaction[] = { id, name, category, categoryIcon, merchant?, amount: Money, direction: 'income'|'expense', date }`. → **transactions** domain.
+- **State:** active tab (client) filters by `direction`.
+- **Used by:** Overview (recent), Transactions (full + filters), Balances.
+
+### 2.5 StatisticsChart (bar)
+- **What:** "Statistics" bar chart — Weekly Comparison, This week vs Last week, with a period dropdown and legend.
+- **Composition:** `WidgetCard` (header + dropdown) + bar chart (client, charting lib) + legend.
+- **Data:** `{ series: { thisWeek: Point[], lastWeek: Point[] }, unit: Money }` with `Point = { label: string, value: number }`. → **statistics** (derived from transactions).
+- **State:** selected period (client/server).
+- **Used by:** Overview; analytics areas of other screens.
+
+### 2.6 CategoryCard + ExpensesBreakdown grid
+- **What:** "Expenses Breakdown" grid of category tiles; each = category icon, label, amount, % change with up/down arrow (colored), drill arrow.
+- **Composition:** grid of `CategoryCard`s (each may use foundation `StatCard`-style layout).
+- **Data:** `CategorySpend[] = { category, icon, amount: Money, pctChange: number, direction: 'up'|'down', period }`. → **expense-categories** domain.
+- **Used by:** Overview, Expenses.
+
+### 2.7 StatCard (generic)
+- **What:** small label + value (+ optional delta with colored arrow). The atom behind category tiles and other KPI displays.
+- **Data:** `{ label, value, delta?: { pct, direction } }`.
+- **Used by:** breakdown tiles, summary rows across screens.
+
+---
+
+## 3. Charts — shared concern
+
+Several widgets (GoalGauge, StatisticsChart, plus likely line/donut charts on other screens) need a **charting library**. Constraints: React 19 / Next 16 compatible, SSR-safe (rendered in `"use client"` islands), themeable to our tokens.
+
+- **Recommendation:** **Recharts** (mature, composable, widely used, works as client islands). Alternatives: `visx` (more control, more code), Tremor (dashboard-oriented). **Decision to confirm before implementing chart widgets** — flagged in §6.
+- All chart widgets are `"use client"`; the page passes already-shaped, already-authorized data as props (no fetching in the chart).
+
+---
+
+## 4. Data flow (recap)
+
+```
+Server Component (screen)  ──calls──>  domain DAL (authz)  ──returns typed data──>  passes props to  ──>  Widget (presentational)
+                                                                                                          └─ client leaf for interactivity (tabs/carousel/chart)
+```
+
+No widget imports the DB or DAL. Money is handled as minor units / typed `Money`, formatted at the edge (a shared `formatMoney` helper).
+
+---
+
+## 5. Acceptance criteria
+
+1. `WidgetCard` and each widget in §2 exist as typed, presentational components (no data fetching inside).
+2. Each widget renders from props matching its documented data shape and uses foundation components/tokens (no raw hex).
+3. Interactive widgets (TransactionList tabs, CreditCardCarousel, charts, dropdowns) are `"use client"` leaves; the rest are server-renderable.
+4. A charting library is selected (§3) and chart widgets render gauge + bar from props.
+5. Widgets appear in a gallery/preview (per foundation spec) in representative states.
+6. `Money` values format via a single shared helper.
+
+---
+
+## 6. Open decisions / notes
+
+- **Charting library:** confirm **Recharts** (vs visx/Tremor) before building GoalGauge/StatisticsChart. Quick research/decision step.
+- **Widget data shapes** here are the *contract*; the matching DAL return types are finalized in each domain spec (transactions, accounts, bills, goals, expense-categories) written just-in-time.
+- Additional widgets surfaced by later screens (e.g. line/donut charts, account-detail panels) are appended to this catalog as they appear, keeping reuse centralized.

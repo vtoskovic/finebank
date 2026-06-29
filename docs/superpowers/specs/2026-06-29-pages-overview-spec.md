@@ -51,7 +51,7 @@ Order is taken from the Figma Layers panel. Screens numbered with a decimal (`.1
 
 ## Notes to verify during per-page specs
 
-- **Identical file sizes:** `overview.png`, `overview1.png`, and `balances.png` are all 417,372 bytes. Possibly duplicate exports — confirm the actual content of each when writing its spec before assuming they differ.
+- ~~**Identical file sizes:** `overview.png`, `overview1.png`, and `balances.png` are all 417,372 bytes.~~ ✅ **Resolved 2026-06-29** — `overview1.png` (372,738 B) and `balances.png` (284,131 B) re-exported; all three are now distinct.
 - **Variant semantics:** decide per screen whether `.1`/`.2` are distinct routes, tab states, or modal overlays. This affects whether a variant needs its own spec section or folds into the parent.
 - **Welcome Page:** resolve whether it needs a screen at all, and export a PNG if so.
 
