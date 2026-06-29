@@ -135,7 +135,7 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 ### 2.15 CategoryGoalCard
 - **What:** a per-category **budget goal** tile (Goals "Expenses Goals by Category" grid): category icon + name, goal amount, **Adjust** (pencil) button.
 - **Composition:** `WidgetCard` + icon + amount + `Button` (Adjust → opens `GoalEditModal` `target-only`).
-- **Data:** `CategoryGoal = { category, icon, targetAmount: Money }`. → **goals** domain (`getCategoryGoals`).
+- **Data:** `CategoryGoal = { categoryKey, category, icon, targetAmount: Money }` (`categoryKey` = stable id; `category`/`icon` = display). → **goals** domain (`getCategoryGoals`). Adjust round-trips `categoryKey`.
 - **Note:** distinct from §2.6 `CategoryCard` (which shows actual *spend* + % change); this shows the *budget target* + an Adjust action.
 - **Used by:** Goals (110).
 

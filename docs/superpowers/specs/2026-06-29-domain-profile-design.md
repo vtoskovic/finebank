@@ -3,7 +3,7 @@
 **Date:** 2026-06-29
 **Status:** Approved (brainstorming) → ready for implementation plan
 **Type:** Backend / domain spec — user profile fields + profile DAL; password change delegated to Better Auth.
-**Depends on:** [Data Layer spec](./2026-06-29-data-layer-orm-design.md) · [Backend Architecture spec](./2026-06-29-domain-accounts-design.md) · [Login spec](./2026-06-29-page-101-login-design.md) (Better Auth) · [Data Layer §5 auth tables](./2026-06-29-data-layer-orm-design.md).
+**Depends on:** [Data Layer spec](./2026-06-29-data-layer-orm-design.md) · [Backend Architecture spec](./2026-06-29-backend-architecture-design.md) · [Login spec](./2026-06-29-page-101-login-design.md) (Better Auth) · [Data Layer §5 auth tables](./2026-06-29-data-layer-orm-design.md).
 **Consumed by:** App Shell (greeting + profile chip via `getCurrentUser`) · Settings (111, Account tab) · Settings Security (112, password change).
 
 ---
@@ -36,6 +36,7 @@ No separate password storage here — credentials are owned by Better Auth (`acc
 type Profile     = { fullName: string; email: string; username: string; phone: string; avatarUrl?: string }
 type CurrentUser = { name: string; avatarUrl?: string }   // shell subset (greeting + profile chip)
 ```
+`CurrentUser.name` === `Profile.fullName` === `user.name` (same source column; `CurrentUser` is just the shell's lighter subset).
 
 ---
 

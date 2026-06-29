@@ -42,8 +42,11 @@ Per user, per category, per period — the budget target for a category.
 | `period_month` / `period_year` | int | |
 | `target_minor` | bigint | budget target (minor units) |
 | `currency` | text | |
+| `created_at` / `updated_at` | timestamptz | defaults `now()` (data-layer §6 convention) |
 
 Unique: `(user_id, category_id, period_year, period_month)`.
+
+> **Migration prerequisite:** `category_goal.category_id` FKs the transactions-domain `category` table — the transactions/categories migration (incl. the category seed) must land **before** the goals migration.
 
 ---
 
@@ -51,9 +54,11 @@ Unique: `(user_id, category_id, period_year, period_month)`.
 
 ```ts
 type SavingsGoal   = { targetAmount: Money; achievedAmount: Money; period: Period }
-type CategoryGoal  = { category: string; icon: string; targetAmount: Money }   // category label + icon from `category`
+type CategoryGoal  = { categoryKey: string; category: string; icon: string; targetAmount: Money }
+// categoryKey = category.key (stable id for the Adjust round-trip); category/icon = display label + icon from `category`
 ```
 "Present Amounts" (UI) maps to `achievedAmount` — present == achieved, one value.
+The card carries `categoryKey` so the Adjust action round-trips a **stable identifier**, not the display label.
 
 ---
 
@@ -65,14 +70,14 @@ Session-verified, `user_id`-scoped.
 |----------|-----------|-------|
 | `getCurrentGoal` | `() → SavingsGoal` | current period; if none, return a zeroed/default goal |
 | `getCategoryGoals` | `(period: Period) → CategoryGoal[]` | joins `category_goal` × `category` |
-| `getSavingSummary` | `({ range: DateRange }) → { current: Point[], previous: Point[], unit: Money, range }` | **derived** saving trend over `range` vs the same prior period (computed over the transactions ledger — net or savings; see §8). No own table. |
+| `getSavingSummary` | `({ range: DateRange }) → { current: Point[], previous: Point[], unit: Money, range }` | **derived entirely from the `transaction` ledger** (per-bucket net over `range` vs the same prior period). The goals tables hold one value per month and contribute **nothing** to the trend. No own table. (Net-vs-savings semantics: see §8.) |
 
 ### Server Actions (mutations — auth + ownership)
 
 | Action | Signature | Notes |
 |--------|-----------|-------|
 | `updateGoal` | `({ targetAmount, achievedAmount }) → SavingsGoal` | **upsert** the current-period savings goal for the user (104.1 / 110.1) |
-| `updateCategoryGoal` | `({ category, targetAmount }) → CategoryGoal` | upsert the category's budget for the current period (110.2) |
+| `updateCategoryGoal` | `({ categoryKey, targetAmount }) → CategoryGoal` | upsert by **`categoryKey`** (resolved to `category_id` server-side), not the display label, for the current period (110.2) |
 
 Mutations `revalidatePath('/goals')` and `/` (Overview gauge).
 

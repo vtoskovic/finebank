@@ -38,7 +38,7 @@ Responsive: row 1 stacks on smaller screens; the category grid collapses to fewe
 | Adjust Goal (savings) | `GoalEditModal` (`target-and-present`) | `goals.updateGoal({ targetAmount, achievedAmount })` |
 | Saving Summary | `SavingSummaryChart` | `goals.getSavingSummary({ range })` |
 | Category goals grid | `CategoryGoalCard` × N | `goals.getCategoryGoals(period)` |
-| Adjust (category) | `GoalEditModal` (`target-only`) | `goals.updateCategoryGoal({ category, targetAmount })` |
+| Adjust (category) | `GoalEditModal` (`target-only`) | `goals.updateCategoryGoal({ categoryKey, targetAmount })` |
 
 ---
 
@@ -60,7 +60,7 @@ Triggered by **Adjust Goal** on the Savings Goal card. `GoalEditModal` `target-a
 
 Triggered by **Adjust** on a `CategoryGoalCard`. `GoalEditModal` `target-only` variant (from `goals2.png`): **Target Amounts** (`$500000`) + **Save** + close (X) — no Present field.
 
-- **Behavior:** Save → `goals.updateCategoryGoal({ category, targetAmount })` for the specific category; on success close + revalidate `/goals`.
+- **Behavior:** Save → `goals.updateCategoryGoal({ categoryKey, targetAmount })` for the specific category (keyed by the stable `categoryKey`, not the display label); on success close + revalidate `/goals`.
 - **Validation:** amount required, numeric, non-negative.
 
 ---

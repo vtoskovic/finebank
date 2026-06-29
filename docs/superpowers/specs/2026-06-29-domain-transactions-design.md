@@ -89,7 +89,7 @@ All resolve the current session and **scope by `user_id`**; unauthenticated → 
 | Function | Signature | Notes |
 |----------|-----------|-------|
 | `getRecent` | `(limit = 5) → Transaction[]` | newest first; Overview preview |
-| `list` | `({ direction?, cursor?, limit = 10 }) → { rows: Transaction[], hasMore, nextCursor? }` | optional `direction` filter (tabs); cursor pagination |
+| `list` | `({ direction?, cursor?, limit = 10 }) → { rows: Transaction[], hasMore, nextCursor? }` | optional `direction` filter (tabs); **`direction` omitted = All (no filter)**; cursor pagination |
 | `getByAccount` | `(accountId, { cursor?, limit = 10 }) → { rows, hasMore, nextCursor? }` | **verifies the account belongs to the user** (IDOR → 404/throw); same paginated shape as `list` |
 
 **Pagination:** cursor-based, encoding `(occurred_at, id)`; stable under inserts; `hasMore`/`nextCursor` returned. `limit` has a server default and a max cap.
@@ -163,5 +163,5 @@ Both modules live in the transactions DAL, are `server-only`, and scope by `user
 
 - **Transaction ingestion/seeding:** no UI creates transactions, so the ledger needs a **seed/import path** to have data (dev seed script at minimum; real ingestion — bank sync/import — is a future feature/spec). Flagged, not built here.
 - **`getComparison` scope:** confirm whether the chart plots expense-only, income-only, or net. Default expense (matches "Expenses Comparison"); Overview "Statistics" may want net — confirm with product.
-- **Category set:** the seed list (Housing, Food, Transportation, Entertainment, Shopping, Others, …) and whether users can add custom categories — default to the fixed seeded reference; custom categories deferred.
+- **Category set (shared contract):** the seed list (Housing, Food, Transportation, Entertainment, Shopping, Others, …) is a **shared artifact** — both this domain (`transaction.category_id`) and the goals domain (`category_goal.category_id`) depend on it. It must be seeded as part of the transactions/categories migration, before goals. Custom categories deferred; default fixed seeded reference.
 - **`paymentMethod` / `status` enums** finalized here; extend as needed.
