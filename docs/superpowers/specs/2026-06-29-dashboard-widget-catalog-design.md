@@ -44,11 +44,12 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **State:** edit-target affordance (pencil) opens the Edit Goal modal (defined in the Overview spec / Goals domain).
 - **Used by:** Overview, Goals.
 
-### 2.3 BillList + BillRow
-- **What:** "Upcoming Bill" list; each row = date chip (month + day), merchant logo/name, plan, "Last Charge — date", amount.
-- **Composition:** `WidgetCard` (header with "View All →") + `BillRow`s.
-- **Data:** `Bill[] = { id, dueDate, merchant, merchantLogo?, plan, lastChargeDate, amount: Money }`. → **bills** domain.
-- **Used by:** Overview (preview), Bills (full).
+### 2.3 BillList + BillRow (preview)
+- **What:** "Upcoming Bill" compact **preview list**; each row = date chip (month + day), merchant logo/name, plan, "Last Charge — date", amount.
+- **Composition:** `WidgetCard` (header with "View All →" → `/bills`) + `BillRow`s.
+- **Data:** `Bill[]` (see §2.12 for the entity). → **bills** domain (`getUpcoming(limit)`).
+- **Distinct from §2.12 `BillsTable`** — this is the compact preview; the full page is the table.
+- **Used by:** Overview (preview).
 
 ### 2.4 TransactionList (tabbed) + TransactionRow
 - **What:** "Recent Transaction" with tabs **All / Revenue / Expenses**; each row = category icon, name, sub-merchant/category, amount (colored `income`/`expense`), date.
@@ -109,6 +110,13 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Used by:** Account Details (106, `account-history`), Transactions (107, `spending` + tabs).
 
 ---
+
+### 2.12 BillsTable
+- **What:** the full "Upcoming Bills" table (Bills screen) — columns **Due Date** (date chip month/day) · **Logo** (merchant mark) · **Item Description** (title `"{merchant} - {plan}"` + description paragraph) · **Last Charge** (date) · **Amount** (boxed).
+- **Composition:** `WidgetCard` + `<table>` (header row + bill rows); merchant logo via `Icon`/image.
+- **Data:** `Bill[] = { id, dueDate, merchantName, merchantLogo?, planName, description, lastChargeDate, amount: Money }`. → **bills** domain (`list()`). The Item Description title is `merchantName + planName`.
+- **Distinct from §2.3 `BillList`** — same `Bill` entity, full tabular presentation (adds the description column + header row).
+- **Used by:** Bills (108).
 
 ## 3. Charts — shared concern
 
