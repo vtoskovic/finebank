@@ -58,7 +58,7 @@ Overview is a Server Component (`app/(dashboard)/page.tsx`). It calls the domain
 Triggered by the **pencil** on the Goals widget. Uses the foundation `Modal`.
 
 - **Contents (from `layers/overview1.png`):** close (X); **Target Amounts** input (placeholder `$500000`); **Present Amounts** input ("Write presents amounts here"); **Save** button (`primary`).
-- **Components:** `Modal` + two `Input`s (numeric/currency) + `Button` (primary).
+- **Components:** `GoalEditModal` (catalog §2.16, `target-and-present` variant) — `Modal` + two currency `Input`s + Save. Same modal reused by Goals savings (110.1).
 - **Field mapping:** "Target Amounts" → `targetAmount`; "Present Amounts" → `achievedAmount` (present == achieved).
 - **Behavior:** Save → Server Action `goals.updateGoal({ targetAmount, achievedAmount })` (auth + ownership enforced in the DAL). On success: close modal, `revalidatePath('/')` so the `GoalGauge` reflects new values. Validation: amounts required, numeric, non-negative.
 - **Close:** X, overlay click, or Escape (per Modal component).

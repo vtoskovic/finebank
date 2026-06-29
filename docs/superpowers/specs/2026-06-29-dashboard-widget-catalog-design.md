@@ -125,7 +125,29 @@ For each: what it is, composition, the **data shape** it expects (fed by a domai
 - **Distinct from §2.6 `CategoryCard`** — same `CategorySpend` entity; this renders the header **and** the items; the compact tile renders header only.
 - **Used by:** Expenses (109 grid of expanded cards).
 
-Several widgets (GoalGauge, StatisticsChart, plus likely line/donut charts on other screens) need a **charting library**. Constraints: React 19 / Next 16 compatible, SSR-safe (rendered in `"use client"` islands), themeable to our tokens.
+### 2.14 SavingSummaryChart (line/area)
+- **What:** "Saving Summary" **line/area** chart — current period vs same period last month, over a date range; month dropdown + legend ("This month" / "Same period last month").
+- **Composition:** `WidgetCard` (header + month dropdown) + line/area chart (client, charting lib) + legend.
+- **Data:** `{ current: Point[], previous: Point[], unit: Money, range }` with `Point = { label, value }`. → **savings** query (derived; goals/transactions domain). Y-axis is the same non-linear/banded scale family as §2.5.
+- **Distinct from §2.5 `StatisticsChart`** — that's a comparison **bar** chart; this is a **line/area** trend.
+- **Used by:** Goals (110).
+
+### 2.15 CategoryGoalCard
+- **What:** a per-category **budget goal** tile (Goals "Expenses Goals by Category" grid): category icon + name, goal amount, **Adjust** (pencil) button.
+- **Composition:** `WidgetCard` + icon + amount + `Button` (Adjust → opens `GoalEditModal` `target-only`).
+- **Data:** `CategoryGoal = { category, icon, targetAmount: Money }`. → **goals** domain (`getCategoryGoals`).
+- **Note:** distinct from §2.6 `CategoryCard` (which shows actual *spend* + % change); this shows the *budget target* + an Adjust action.
+- **Used by:** Goals (110).
+
+### 2.16 GoalEditModal
+- **What:** the reusable Adjust-Goal modal. Variants: **`target-and-present`** (Target Amounts + Present Amounts + Save — savings goal) and **`target-only`** (Target Amounts + Save — category budget goal).
+- **Composition:** foundation `Modal` + one or two currency `Input`s + `Button` (primary, Save) + close (X).
+- **Props:** `variant`, initial values, `onSave(values)`. Validation: amounts required, numeric, non-negative.
+- **Used by:** Overview (104.1, `target-and-present`), Goals savings (110.1, `target-and-present`), Goals category (110.2, `target-only`).
+
+## 3. Charts — shared concern
+
+Several widgets (GoalGauge, StatisticsChart, SavingSummaryChart, plus possible donut charts on other screens) need a **charting library**. Constraints: React 19 / Next 16 compatible, SSR-safe (rendered in `"use client"` islands), themeable to our tokens.
 
 - **Recommendation:** **Recharts** (mature, composable, widely used, works as client islands). Alternatives: `visx` (more control, more code), Tremor (dashboard-oriented). **Decision to confirm before implementing chart widgets** — flagged in §6.
 - All chart widgets are `"use client"`; the page passes already-shaped, already-authorized data as props (no fetching in the chart).
